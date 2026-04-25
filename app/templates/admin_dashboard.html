@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - VMS{% endblock %}
+{% block breadcrumbs %}Voting Management System > Admin Dashboard{% endblock %}
+{% block content %}
+<div class="research-doc">
+    <h1>Administration Dashboard</h1>
+    <p>Monitor system integrity, manage active elections, and review real-time participation statistics.</p>
+</div>
+<div style="display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 20px;">
+    <div class="panel" style="flex: 1; min-width: 200px;">
+        <div class="panel-header">System Metrics</div>
+        <div style="display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 24px;">
+            <div>
+                <span style="font-size: 13px; color: var(--text-main); display: block;">Total Elections</span>
+                {{ total_elections }}
+            </div>
+            <div style="text-align: right;">
+                <span style="font-size: 13px; color: var(--text-main); display: block;">Total Votes</span>
+                {{ total_votes }}
+            </div>
+        </div>
+    </div>
+    <div class="panel" style="flex: 2; min-width: 300px;">
+        <div class="panel-header">Initialize New Election</div>
+        <form method="POST" action="{{ url_for('admin.create_election') }}">
+            <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                <div style="flex: 1;">
+                    <label style="display:block; margin-bottom: 5px; font-size: 13px; font-family: var(--font-mono);">Protocol Title</label>
+                    <input type="text" name="title" required>
+                </div>
+                <div style="flex: 1;">
+                    <label style="display:block; margin-bottom: 5px; font-size: 13px; font-family: var(--font-mono);">End Time (UTC)</label>
+                    <input type="datetime-local" name="end_time" required style="color-scheme: dark;">
+                </div>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label style="display:block; margin-bottom: 5px; font-size: 13px; font-family: var(--font-mono);">Methodology / Description</label>
+                <textarea name="description" rows="2" required></textarea>
+            </div>
+            <button type="submit">Initialize Election Protocol</button>
+        </form>
+    </div>
+</div>
+<div class="panel">
+    <div class="panel-header">Active Protocols & Candidate Management</div>
+    {% if elections %}
+        {% for election in elections %}
+            <div style="border: 1px solid var(--border-color); padding: 15px; margin-bottom: 15px;">
+                <h4 style="margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
+                    <span>
+                        <i data-lucide="check-circle" style="vertical-align: middle; color: {% if election.status == 'active' %}var(--success-green){% else %}var(--error-red){% endif %};"></i>
+                        {{ election.title }}
+                        <span style="font-size: 11px; padding: 2px 6px; border-radius: 4px; background: var(--bg-hover); margin-left: 10px; border: 1px solid var(--border-color);">
+                            {{ election.status|upper }}
+                        </span>
+                    </span>
+                    <form method="POST" action="{{ url_for('admin.toggle_election', election_id=election.id) }}" style="display:inline;">
+                        <button type="submit" class="btn-secondary" style="padding: 4px 8px; font-size: 12px;">Toggle Status</button>
+                    </form>
+                </h4>
+                <div style="font-size: 13px; color: var(--text-main); margin-bottom: 10px;">
+                    Closes: {{ election.end_time.strftime('%Y-%m-%d %H:%M') }} | Votes: {{ election.votes|length }}
+                </div>
+                <table style="margin-bottom: 15px;">
+                    <thead>
+                        <tr>
+                            <th>Candidate ID</th>
+                            <th>Name</th>
+                            <th>Metadata</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for candidate in election.candidates %}
+                            <tr>
+                                <td>{{ candidate.id }}</td>
+                                <td>{{ candidate.name }}</td>
+                                <td>{{ candidate.metadata_info }}</td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="3" style="text-align: center; color: var(--text-main);">No candidates registered yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <form method="POST" action="{{ url_for('admin.add_candidate', election_id=election.id) }}" style="display: flex; gap: 10px; align-items: flex-end;">
+                    <div style="flex: 1;">
+                        <label style="font-size: 12px; font-family: var(--font-mono);">Candidate Name</label>
+                        <input type="text" name="name" required placeholder="Subject Designation">
+                    </div>
+                    <div style="flex: 2;">
+                        <label style="font-size: 12px; font-family: var(--font-mono);">Metadata</label>
+                        <input type="text" name="metadata" required placeholder="Affiliation/Bio">
+                    </div>
+                    <button type="submit" class="btn-secondary">Append Subject</button>
+                </form>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p style="color: var(--text-main); font-size: 14px;">No active election protocols found.</p>
+    {% endif %}
+</div>
+{% endblock %}

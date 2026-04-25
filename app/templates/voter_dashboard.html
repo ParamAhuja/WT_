@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Voter Dashboard - VMS{% endblock %}
+{% block breadcrumbs %}Voting Management System > Elections Catalog{% endblock %}
+{% block content %}
+<div class="research-doc">
+    <h1>Active Election Protocols</h1>
+    <p>Please review the metadata for each candidate subject before authenticating your vote. The system utilizes cryptographic hashes to secure your intent.</p>
+</div>
+{% if user_votes %}
+<div class="panel">
+    <div class="panel-header">
+        <i data-lucide="shield" style="vertical-align: middle;"></i> Verification Ledger (My Votes)
+    </div>
+    <ul style="list-style:none; padding:0; margin:0; font-size: 13px; font-family: var(--font-mono);">
+        {% for vote in user_votes %}
+            <li style="margin-bottom: 5px; padding: 10px; background: var(--bg-hover); border: 1px solid var(--border-color);">
+                <strong>Election ID:</strong> {{ vote.election_id }} | 
+                <strong>Timestamp:</strong> {{ vote.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC') }}<br>
+                <span style="color: var(--success-green);">Integrity Hash:</span> {{ vote.integrity_hash }}
+            </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+<div class="elections-container">
+    {% if elections %}
+        {% for election in elections %}
+            <div class="panel">
+                <div class="panel-header" style="display: flex; justify-content: space-between;">
+                    <span>{{ election.title }}</span>
+                    <span style="font-size: 12px; color: var(--text-main);">Closes: <span class="countdown" data-end="{{ election.end_time.isoformat() }}Z"></span></span>
+                </div>
+                <p style="font-size: 14px; margin-bottom: 20px; color: var(--text-main);">{{ election.description }}</p>
+                {% if election.id in voted_ids %}
+                    <div class="alert alert-success">
+                        <i data-lucide="check-circle"></i> You have already submitted a verified vote for this protocol.
+                    </div>
+                {% else %}
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px;">
+                        {% for candidate in election.candidates %}
+                            <div style="border: 1px solid var(--border-color); padding: 15px; background: var(--bg-main);">
+                                <h4 style="margin-bottom: 10px; font-size: 16px;">{{ candidate.name }}</h4>
+                                <p style="font-size: 13px; color: var(--text-main); margin-bottom: 15px; min-height: 40px;">
+                                    {{ candidate.metadata_info }}
+                                </p>
+                                <button onclick="castVote({{ election.id }}, {{ candidate.id }})" style="width: 100%;">
+                                    <i data-lucide="fingerprint" style="vertical-align: middle; width: 14px; height: 14px;"></i> Authenticate Vote
+                                </button>
+                            </div>
+                        {% else %}
+                            <p style="grid-column: 1/-1; color: var(--text-main); font-size: 13px;">No subjects registered for this protocol.</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="alert alert-info">
+            No active election protocols are currently available for voting.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+    // Countdown Timer Logic
+    function updateCountdowns() {
+        document.querySelectorAll('.countdown').forEach(el => {
+            const endTime = new Date(el.getAttribute('data-end'));
+            const now = new Date();
+            const diff = endTime - now;
+            if (diff <= 0) {
+                el.innerText = "EXPIRED";
+                el.style.color = "var(--error-red)";
+                return;
+            }
+            const hours = Math.floor(diff / (1000 * 60 * 60));
+            const minutes = Math.floor((diff / 1000 / 60) % 60);
+            const seconds = Math.floor((diff / 1000) % 60);
+            el.innerText = `${hours}h ${minutes}m ${seconds}s`;
+        });
+    }
+    setInterval(updateCountdowns, 1000);
+    updateCountdowns();
+</script>
+{% endblock %}

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Voting Management System{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>VMS</h2>
+                <i data-lucide="layers"></i>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('public.index') }}" class="nav-item">
+                    <i data-lucide="file-text"></i>
+                    <span>Abstract</span>
+                </a>
+                {% if session.get('user_id') %}
+                    {% if session.get('role') == 'admin' %}
+                    <a href="{{ url_for('admin.dashboard') }}" class="nav-item">
+                        <i data-lucide="layout-dashboard"></i>
+                        <span>Admin Dashboard</span>
+                    </a>
+                    {% endif %}
+                    <a href="{{ url_for('voter.dashboard') }}" class="nav-item">
+                        <i data-lucide="check-square"></i>
+                        <span>Elections</span>
+                    </a>
+                    <a href="{{ url_for('auth.logout') }}" class="nav-item">
+                        <i data-lucide="log-out"></i>
+                        <span>Logout</span>
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="nav-item">
+                        <i data-lucide="log-in"></i>
+                        <span>Login</span>
+                    </a>
+                {% endif %}
+            </nav>
+            <div class="sidebar-footer">
+                <span class="status-indicator online"></span>
+                <span>System Online</span>
+            </div>
+        </aside>
+        <main class="main-content">
+            <header class="topbar">
+                <div class="breadcrumbs">
+                    {% block breadcrumbs %}Voting Management System > Index{% endblock %}
+                </div>
+                <div class="user-info">
+                    {% if session.get('user_id') %}
+                        <span>{{ session.get('username') }} ({{ session.get('role') }})</span>
+                    {% endif %}
+                </div>
+            </header>
+            <div class="content-body" id="content-body">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                  {% if messages %}
+                    <div class="flash-messages">
+                    {% for category, message in messages %}
+                      <div class="alert alert-{{ category }}">
+                        <i data-lucide="info"></i> {{ message }}
+                      </div>
+                    {% endfor %}
+                    </div>
+                  {% endif %}
+                {% endwith %}
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+      lucide.createIcons();
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

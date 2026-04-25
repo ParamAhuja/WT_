@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Login - VMS{% endblock %}
+{% block breadcrumbs %}Voting Management System > Authentication > Login{% endblock %}
+{% block content %}
+<div class="panel" style="max-width: 400px; margin: 40px auto;">
+    <div class="panel-header">
+        <h3><i data-lucide="log-in" style="vertical-align: middle;"></i> System Authentication</h3>
+    </div>
+    <form method="POST" action="{{ url_for('auth.login') }}">
+        <div style="margin-bottom: 15px;">
+            <label style="display:block; margin-bottom: 5px; font-family: var(--font-mono); font-size: 13px;">Username</label>
+            <input type="text" name="username" required>
+        </div>
+        <div style="margin-bottom: 20px;">
+            <label style="display:block; margin-bottom: 5px; font-family: var(--font-mono); font-size: 13px;">Password</label>
+            <input type="password" name="password" required>
+        </div>
+        <button type="submit" style="width: 100%;">Authenticate</button>
+    </form>
+    <div class="demo-credentials" style="margin-top: 25px; padding: 15px; background: var(--bg-main); border: 1px solid var(--border-color); font-family: var(--font-mono); font-size: 12px;">
+        <div style="margin-bottom: 8px; color: var(--text-bright); font-weight: bold; border-bottom: 1px solid var(--border-color); padding-bottom: 5px;">
+            <i data-lucide="zap" style="width: 14px; height: 14px; vertical-align: middle;"></i> Demo Credentials
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+            <span style="color: var(--text-main);">Admin:</span>
+            <span style="color: var(--accent-blue);">admin / admin123</span>
+        </div>
+        <div style="display: flex; justify-content: space-between;">
+            <span style="color: var(--text-main);">Voter:</span>
+            <span style="color: var(--accent-blue);">user / user123</span>
+        </div>
+    </div>
+    <div style="margin-top: 15px; font-size: 13px; text-align: center;">
+        <span style="color: var(--text-main);">No clearance code?</span>
+        <a href="{{ url_for('auth.register') }}" style="color: var(--accent-blue); text-decoration: none;">Request Access (Register)</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Results & Analytics - VMS{% endblock %}
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+{% block breadcrumbs %}Voting Management System > Analytics > Live Results{% endblock %}
+{% block content %}
+<div class="research-doc">
+    <h1>Live Analytics Dashboard</h1>
+    <p>Real-time extraction of consensus data without manual interface regeneration. Select an election to process its current vote distribution.</p>
+</div>
+<div class="panel">
+    <div style="margin-bottom: 20px; display: flex; gap: 10px; align-items: center;">
+        <label style="font-family: var(--font-mono); font-size: 13px;">Target Protocol ID:</label>
+        <select id="election-select" style="max-width: 300px;">
+            <option value="">-- Select Election Protocol --</option>
+            {% for election in elections %}
+                <option value="{{ election.id }}">{{ election.title }} ({{ election.status|upper }})</option>
+            {% endfor %}
+        </select>
+        <button onclick="fetchElectionData()" id="refresh-btn">
+            <i data-lucide="refresh-cw" style="vertical-align: middle; width: 14px; height: 14px;"></i> Fetch Sequence
+        </button>
+    </div>
+    <div id="chart-container" style="display: none; height: 400px; max-width: 800px; margin: 0 auto; background: var(--bg-main); padding: 20px; border: 1px solid var(--border-color);">
+        <canvas id="resultsChart"></canvas>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+    let myChart = null;
+    async function fetchElectionData() {
+        const electionId = document.getElementById('election-select').value;
+        if (!electionId) return;
+        const btn = document.getElementById('refresh-btn');
+        btn.innerHTML = '<i data-lucide="loader" style="vertical-align:middle; width: 14px; height: 14px;" class="lucide-spin"></i> Processing...';
+        try {
+            const data = await fetchApi(`/api/results/${electionId}`);
+            renderChart(data);
+            document.getElementById('chart-container').style.display = 'block';
+        } catch (error) {
+            alert('Failed to fetch data: ' + error.message);
+        } finally {
+            btn.innerHTML = '<i data-lucide="refresh-cw" style="vertical-align: middle; width: 14px; height: 14px;"></i> Fetch Sequence';
+            lucide.createIcons();
+        }
+    }
+    function renderChart(data) {
+        const ctx = document.getElementById('resultsChart').getContext('2d');
+        if (myChart) {
+            myChart.destroy();
+        }
+        Chart.defaults.color = '#cccccc';
+        Chart.defaults.font.family = "'Consolas', 'Courier New', monospace";
+        myChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: data.labels,
+                datasets: [{
+                    label: 'Verified Votes',
+                    data: data.votes,
+                    backgroundColor: 'rgba(86, 156, 214, 0.7)',
+                    borderColor: 'rgba(86, 156, 214, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        },
+                        grid: {
+                            color: '#3e3e42'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#d4d4d4'
+                        }
+                    },
+                    title: {
+                        display: true,
+                        text: `Results Plot: ${data.title}`,
+                        color: '#ffffff',
+                        font: { size: 16 }
+                    }
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

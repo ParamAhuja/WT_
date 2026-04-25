@@ -1,0 +1,23 @@
+# Environments
+venv/
+env/
+.env
+
+# Python byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# IDE and Editor files
+.vscode/
+.idea/
+*.swp
+
+# Project-specific
+instance/
+flask_session/
+*.db
+*.sqlite3
+
+# Agent and temporary files
+.gemini/
